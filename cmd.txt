@@ -1,0 +1,17 @@
+Test it on your phone with a QR code
+
+Install Expo Go from the Play Store.
+Run:
+
+cd "C:\Users\AIPL LP 58A\Documents\crm_test\mobile"
+npx expo start
+Scan the QR code with Expo Go. The phone and PC must be on the same Wi-Fi. If they aren't, run npx expo start --tunnel.
+Build the APK
+
+
+npm i -g eas-cli
+eas login
+eas build -p android --profile preview
+eas.json is already set to build an APK. The first run asks to create the EAS project, so say yes. You get a download link and a QR code a few minutes later. Open it on your phone, download the APK and allow "Install unknown apps".
+
+If the Expo Go QR code won't open, the likely cause is that the Play Store version of Expo Go is older than this project's SDK 58. In that case, skip Expo Go and install the APK instead.

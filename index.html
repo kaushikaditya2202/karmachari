@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f6f6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KarmaChari">
+<title>KarmaChari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef1ee; --card:#ffffff; --ink:#17282c; --muted:#5d7074; --line:#e0e6e3;
+  --teal:#1f6f6b; --teal-d:#17544f; --teal-bg:#d9ece9; --gold:#e8a317; --gold-bg:#fbefd0; --gold-ink:#7a5200;
+  --red:#b3402f; --green:#2f7d4f; --green-bg:#dcefe4;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --bar-h:56px; --nav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:#cfd6d3;color:var(--ink);font:400 15px/1.5 'Public Sans',system-ui,sans-serif;
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+
+/* ---- device frame: full-screen on phones, centered column on desktop ---- */
+.device{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.18)}
+@supports (height:100dvh){html,body,.device{height:100dvh}}
+
+/* ---- ripple ---- */
+.rip{position:relative;overflow:hidden}
+.rip .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+
+/* ---- login screen ---- */
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);z-index:20}
+.hero{background:var(--teal);color:#fff;padding:calc(var(--sat) + 56px) 28px 64px;border-radius:0 0 36px 36px;position:relative}
+.hero .logo{width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-bottom:22px}
+.hero .logo svg{width:38px;height:38px}
+.hero h1{font-size:32px;line-height:1.1}
+.hero p{margin:8px 0 0;opacity:.85}
+.gate-card{margin:-34px 20px 0;background:var(--card);border-radius:20px;padding:22px 20px 20px;box-shadow:0 6px 24px rgba(23,40,44,.12)}
+.field{position:relative;border:1.5px solid #b9c5c1;border-radius:12px;background:#fff;transition:border-color .15s}
+.field:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+.field label{position:absolute;left:12px;top:-9px;background:#fff;padding:0 6px;font-size:12px;font-weight:600;color:var(--teal)}
+.field input{width:100%;border:0;background:transparent;padding:16px 14px;font-size:18px;letter-spacing:.04em;outline:0;border-radius:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:0 22px;height:52px;font-weight:600;font-size:16px;background:var(--teal);color:#fff;transition:transform .1s,background .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.38;pointer-events:none}
+.btn.wide{width:100%;margin-top:18px}
+.err{color:var(--red);margin-top:12px;min-height:22px;font-weight:500;font-size:14px;text-align:center}
+.foot-note{margin:auto 0 calc(var(--sab) + 20px);text-align:center;color:var(--muted);font-size:13px;padding:20px}
+
+/* ---- app shell ---- */
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+.appbar{
+  flex:none;background:var(--teal);color:#fff;padding:var(--sat) 8px 0 18px;
+  display:flex;align-items:center;gap:6px;height:calc(var(--bar-h) + var(--sat));box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:5;
+}
+.appbar .title{flex:1;min-width:0}
+.appbar h1{font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .sub{font-size:12.5px;opacity:.8;line-height:1.2}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center}
+.icon-btn:active{background:rgba(255,255,255,.18)}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.views{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:16px 16px calc(var(--nav-h) + var(--sab) + 28px);-webkit-overflow-scrolling:touch;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .22s}
+.view.on{opacity:1;transform:none;pointer-events:auto}
+
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(23,40,44,.08),0 2px 10px rgba(23,40,44,.05)}
+.card h3{font-size:17px;margin-bottom:6px}
+.section-title{font:600 13px/1 'Public Sans',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:6px 4px 10px}
+
+/* clock card */
+.clock-card{text-align:center;padding:24px 18px 20px}
+.clock{font:700 clamp(46px,14vw,64px)/1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.clock-lbl{color:var(--green);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.clock.working{color:var(--green)}
+.date{color:var(--muted);margin:8px 0 14px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--gold-bg);color:var(--gold-ink)}
+.chip.live{background:var(--green-bg);color:var(--green)}
+.chip.off{background:#e8ecea;color:var(--muted)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.live .dot{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bonusbar{display:flex;align-items:center;gap:8px;background:var(--gold-bg);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;color:var(--gold-ink);justify-content:center}
+.bonusbar svg{width:20px;height:20px}
+.state{margin:14px 0 18px;min-height:24px;color:var(--muted)}
+.state b{color:var(--teal);font-size:17px}
+
+/* big punch button */
+.punch{
+  width:100%;height:60px;border-radius:30px;font-size:18px;box-shadow:0 4px 12px rgba(31,111,107,.35);
+}
+.punch.out{background:var(--red);box-shadow:0 4px 12px rgba(179,64,47,.35)}
+.punch svg{width:26px;height:26px}
+
+/* payment card */
+.pay{display:flex;align-items:center;gap:14px}
+.pay .ico{width:48px;height:48px;border-radius:14px;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;flex:none}
+.pay .lbl{color:var(--muted);font-size:13px}
+.pay .amt{font:700 30px/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.pay .extra{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* stat row */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(23,40,44,.08),0 2px 10px rgba(23,40,44,.05)}
+.stat .n{font:700 26px/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:13px}
+
+/* list rows */
+.list{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(23,40,44,.08),0 2px 10px rgba(23,40,44,.05);margin-bottom:14px}
+.row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .badge{width:44px;height:48px;border-radius:12px;background:var(--teal-bg);color:var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05}
+.row .badge b{font:700 18px/1 'Bricolage Grotesque',sans-serif}
+.row .badge span{font-size:11px;font-weight:600;text-transform:uppercase}
+.row.bonus .badge{background:var(--gold-bg);color:var(--gold-ink)}
+.row .main{flex:1;min-width:0}
+.row .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t2{color:var(--muted);font-size:13px}
+.row .end{text-align:right;font:700 16px/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.row .end small{display:block;font:500 11px 'Public Sans',sans-serif;color:var(--muted)}
+.empty{color:var(--muted);padding:34px 20px;text-align:center}
+.empty svg{width:44px;height:44px;opacity:.35;display:block;margin:0 auto 8px}
+.more{display:block;width:100%;border:0;background:none;color:var(--teal);font-weight:600;padding:14px;border-top:1px solid var(--line)}
+
+/* ---- bottom navigation ---- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;display:flex;
+  height:calc(var(--nav-h) + var(--sab));padding-bottom:var(--sab);box-shadow:0 -2px 12px rgba(23,40,44,.12);
+}
+.nav button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;position:relative}
+.nav button .pill{display:grid;place-items:center;width:62px;height:30px;border-radius:15px;transition:background .2s}
+.nav button.on{color:var(--teal-d)}
+.nav button.on .pill{background:var(--teal-bg)}
+
+/* ---- bottom sheet ---- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px calc(var(--sab) + 22px);transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:#c8d1ce;margin:0 auto 16px}
+.sheet h2{font-size:21px;margin-bottom:4px}
+.sheet p{margin:0 0 18px;color:var(--muted)}
+.sheet .acts{display:flex;gap:10px}
+.sheet .acts .btn{flex:1}
+.btn.ghost{background:#e8ecea;color:var(--ink)}
+.btn.danger{background:var(--red)}
+.sheet .who{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--teal-bg);color:var(--teal-d);display:grid;place-items:center;font:700 20px 'Bricolage Grotesque',sans-serif;flex:none}
+
+.bonus-total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--gold-bg);color:var(--gold-ink);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.bonus-total .lbl{font-size:13px}
+.bonus-total .amt{font:700 28px/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.row .amtb{font:700 16px/1.1 'Bricolage Grotesque',sans-serif;color:var(--gold-ink);text-align:right}
+.row .amtb small{display:block;font:500 11px 'Public Sans',sans-serif;color:var(--muted)}
+.row .amtb.got{color:var(--green)}
+
+/* ---- snackbar ---- */
+#toast{position:absolute;left:14px;right:14px;bottom:calc(var(--nav-h) + var(--sab) + 14px);z-index:40;background:#2b3a3e;color:#fff;padding:13px 18px;border-radius:12px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:none}
+#toast.bad{background:var(--red)}
+body.loggedout #toast{bottom:calc(var(--sab) + 24px)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="loggedout">
+<div class="device">
+
+  <!-- Login screen -->
+  <section id="gate">
+    <div class="hero">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"/></svg></div>
+      <h1>KarmaChari</h1>
+      <p>Sign in, sign out and track your pay.</p>
+    </div>
+    <form class="gate-card" id="gateForm" autocomplete="off">
+      <div class="field">
+        <label for="mobile">Mobile number</label>
+        <input id="mobile" inputmode="tel" type="tel" placeholder="Enter your number" required>
+      </div>
+      <button class="btn wide rip" type="submit" id="gateBtn">Continue</button>
+      <div class="err" id="gateErr" role="alert"></div>
+    </form>
+    <div class="foot-note">Use the mobile number your admin registered.</div>
+  </section>
+
+  <!-- App -->
+  <main id="app" hidden>
+    <header class="appbar">
+      <div class="title"><h1 id="hello"></h1><div class="sub" id="today"></div></div>
+      <button class="icon-btn rip" id="refreshBtn" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+      <button class="icon-btn rip" id="menuBtn" aria-label="Account"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
+    </header>
+
+    <div class="views">
+      <!-- Home -->
+      <div class="view on" id="v-home">
+        <div class="card clock-card">
+          <div class="clock-lbl" id="clockLbl" hidden>Working time</div>
+          <div class="clock" id="clock">--:--:--</div>
+          <div class="date" id="dateLong"></div>
+          <div class="bonusbar" id="bonusToday" hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <span id="bonusTodayTxt">Today is a bonus day</span>
+          </div>
+          <div class="state" id="state"></div>
+          <button class="btn punch rip" id="btnIn">
+            <svg viewBox="0 0 24 24"><path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-8v2h8v14z"/></svg>
+            Sign in
+          </button>
+          <button class="btn punch out rip" id="btnOut" hidden>
+            <svg viewBox="0 0 24 24"><path d="m17 7-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5-5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z"/></svg>
+            Sign out
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="pay">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+            <div>
+              <div class="lbl">Your payment</div>
+              <div class="amt" id="payment"></div>
+              <div class="extra" id="bonusSummary"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n" id="statDays">0</div><div class="l">Days worked</div></div>
+          <div class="stat"><div class="n" id="statHours">0</div><div class="l">Total hours</div></div>
+        </div>
+
+        <div class="section-title">Recent sign-ins</div>
+        <div class="list" id="recentList"></div>
+      </div>
+
+      <!-- Bonus days -->
+      <div class="view" id="v-bonus">
+        <div class="section-title">Bonus days</div>
+        <div class="list" id="bonusList"></div>
+      </div>
+
+      <!-- History -->
+      <div class="view" id="v-logs">
+        <div class="section-title">My sign-ins</div>
+        <div class="list" id="logList"></div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="on rip" data-view="home"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.5 5H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"/></svg></span>Home</button>
+      <button class="rip" data-view="bonus"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>Bonus</button>
+      <button class="rip" data-view="logs"><span class="pill"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>History</button>
+    </nav>
+  </main>
+
+  <!-- Bottom sheet: sign-out confirm / account menu -->
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheetOut" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <h2>Sign out now?</h2>
+    <p id="sheetOutMsg">This will record your sign-out time.</p>
+    <div class="acts">
+      <button class="btn ghost rip" data-close>Cancel</button>
+      <button class="btn danger rip" id="confirmOut">Sign out</button>
+    </div>
+  </div>
+  <div class="sheet" id="sheetUser" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="who"><div class="avatar" id="avatar"></div><div><h2 id="uName" style="font-size:19px"></h2><div class="t2" id="uMobile" style="color:var(--muted)"></div></div></div>
+    <div class="bonus-total">
+      <div><div class="lbl">Total bonus earned so far</div><div class="amt" id="bonusTotal"></div></div>
+      <div class="lbl" id="bonusTotalDays"></div>
+    </div>
+    <div class="acts">
+      <button class="btn ghost rip" data-close>Close</button>
+      <button class="btn danger rip" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwPXwmK11j_o8W-mNSK7vS0Yzms2y4X03zzzqeqANiKqqJ7S2Q-_ppodBNCVY0PCpS0/exec';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let creds = JSON.parse(sessionStorage.getItem('creds') || 'null');   // { mobile_no }
+let data = null;
+
+async function api(action) {
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...creds }) }); // text/plain => no CORS preflight
+  return res.json();
+}
+let tt;
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(tt); tt = setTimeout(() => t.className = '', 3200);
+  if (navigator.vibrate) navigator.vibrate(bad ? [40, 40, 40] : 25);
+}
+
+/* ripple on any .rip element */
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.rip'); if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+  const s = document.createElement('span'); s.className = 'ripple';
+  s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  el.appendChild(s); setTimeout(() => s.remove(), 600);
+});
+
+/* helpers */
+const toDate = s => new Date(s.replace(' ', 'T') + '+05:30');   // sheet times are IST, whatever the phone's timezone is
+const hm = s => s ? s.slice(11, 16) : '';
+const hoursNum = l => l.logout_time ? (toDate(l.logout_time) - toDate(l.login_time)) / 36e5 : 0;
+const hours = l => l.logout_time ? hoursNum(l).toFixed(2) : '';
+const money = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const parts = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? { d, m: '' } : { d: x.getDate(), m: x.toLocaleDateString('en-IN', { month: 'short' }) }; };
+const fmtDate = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
+const ICON_EMPTY = '<svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14v11z"/></svg>';
+
+/* sheets */
+function openSheet(id) { $('scrim').classList.add('on'); $(id).classList.add('on'); }
+function closeSheets() { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); }
+$('scrim').onclick = closeSheets;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+
+/* tabs */
+function go(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  $('v-' + view).scrollTop = 0;
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.view));
+
+/* gate */
+async function enter(action) {
+  const j = await api(action);
+  if (j.ok) {
+    data = j; sessionStorage.setItem('creds', JSON.stringify(creds)); show();
+  } else {
+    throw new Error(j.error);
+  }
+}
+$('gateForm').onsubmit = async e => {
+  e.preventDefault();
+  creds = { mobile_no: $('mobile').value.trim() };
+  $('gateBtn').disabled = true; $('gateBtn').textContent = 'Checking…'; $('gateErr').textContent = '';
+  try { await enter('me'); } catch (err) { $('gateErr').textContent = err.message === 'Failed to fetch' ? 'No internet connection' : err.message; }
+  $('gateBtn').disabled = false; $('gateBtn').textContent = 'Continue';
+};
+function showGate() { $('gate').hidden = false; $('app').hidden = true; document.body.classList.add('loggedout'); }
+$('logoutBtn').onclick = () => {
+  sessionStorage.removeItem('creds'); creds = null; data = null; $('gateErr').textContent = '';
+  closeSheets(); go('home'); showGate(); $('mobile').value = ''; $('mobile').focus();
+};
+$('menuBtn').onclick = () => openSheet('sheetUser');
+
+/* refresh */
+$('refreshBtn').onclick = async () => {
+  const b = $('refreshBtn'); b.classList.add('spin');
+  try { await enter('me'); toast('Updated'); } catch (e) { toast(e.message === 'Failed to fetch' ? 'No internet connection' : e.message, true); }
+  b.classList.remove('spin');
+};
+
+/* rows */
+function logRow(l, bm) {
+  const d = l.login_time.slice(0, 10), b = bm[d], p = parts(d);
+  return `<div class="row ${b ? 'bonus' : ''}">
+    <div class="badge"><b>${p.d}</b><span>${esc(p.m)}</span></div>
+    <div class="main">
+      <div class="t1">${hm(l.login_time)} → ${l.logout_time ? hm(l.logout_time) : '<span class="chip live" style="padding:1px 9px"><span class="dot"></span>Active</span>'}</div>
+      <div class="t2">${b ? 'Bonus day' + (b.bonus_amount ? ' · +' + money(b.bonus_amount) : '') : fmtDate(d)}</div>
+    </div>
+    <div class="end">${l.logout_time ? hours(l) + '<small>hours</small>' : ''}</div>
+  </div>`;
+}
+
+/* personal page */
+function show() {
+  $('gate').hidden = true; $('app').hidden = false; document.body.classList.remove('loggedout');
+  const u = data.user, today = data.today;
+  const bm = Object.fromEntries(data.bonus.map(b => [b.bonus_date, b]));
+  const open = data.logs.find(l => !l.logout_time);
+  openSince = open ? toDate(open.login_time).getTime() : null;
+  tick();
+
+  $('hello').textContent = 'Hi, ' + u.name;
+  $('today').textContent = u.mobile_no;
+  $('uName').textContent = u.name; $('uMobile').textContent = u.mobile_no;
+  $('avatar').textContent = (u.name || '?').trim().charAt(0).toUpperCase();
+  $('dateLong').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
+  $('bonusToday').hidden = !bm[today];
+  if (bm[today]) $('bonusTodayTxt').textContent = 'Today is a bonus day' + (bm[today].bonus_amount ? ' · earn +' + money(bm[today].bonus_amount) : '');
+
+  $('state').innerHTML = open
+    ? `<span class="chip live"><span class="dot"></span>Signed in</span><div style="margin-top:8px">since <b>${hm(open.login_time)}</b></div>`
+    : `<span class="chip off">Signed out</span>`;
+  $('btnIn').hidden = !!open; $('btnIn').disabled = false;
+  $('btnOut').hidden = !open; $('btnOut').disabled = false;
+  $('sheetOutMsg').textContent = open ? `You signed in at ${hm(open.login_time)}. This will record your sign-out time.` : '';
+
+  // a bonus is earned once per bonus date the user signed in on, however many times they signed in
+  const workedDates = new Set(data.logs.map(l => l.login_time.slice(0, 10)));
+  const earnedDates = [...workedDates].filter(d => bm[d]);
+  const bonusEarned = earnedDates.reduce((s, d) => s + (Number(bm[d].bonus_amount) || 0), 0);
+  $('payment').textContent = money(u.payment + bonusEarned);
+  $('bonusSummary').textContent = bonusEarned
+    ? `${money(u.payment)} salary + ${money(bonusEarned)} bonus`
+    : (earnedDates.length ? `You worked ${earnedDates.length} bonus day${earnedDates.length > 1 ? 's' : ''}` : '');
+  $('bonusTotal').textContent = money(bonusEarned);
+  $('bonusTotalDays').textContent = earnedDates.length ? `${earnedDates.length} bonus day${earnedDates.length > 1 ? 's' : ''} worked` : 'No bonus days worked yet';
+
+  $('statDays').textContent = new Set(data.logs.map(l => l.login_time.slice(0, 10))).size;
+  $('statHours').textContent = data.logs.reduce((s, l) => s + hoursNum(l), 0).toFixed(1);
+
+  const bl = [...data.bonus].sort((a, b) => a.bonus_date.localeCompare(b.bonus_date));
+  $('bonusList').innerHTML = bl.length
+    ? bl.map(b => { const p = parts(b.bonus_date); return `<div class="row bonus">
+        <div class="badge"><b>${p.d}</b><span>${esc(p.m)}</span></div>
+        <div class="main"><div class="t1">${fmtDate(b.bonus_date)}</div>${b.bonus_date === today ? '<div class="t2">Today</div>' : ''}</div>
+        <div class="amtb ${workedDates.has(b.bonus_date) ? 'got' : ''}">${b.bonus_amount ? '+' + money(b.bonus_amount) : ''}<small>${workedDates.has(b.bonus_date) ? 'Earned' : (b.bonus_date < today ? 'Missed' : 'Upcoming')}</small></div></div>`; }).join('')
+    : `<div class="empty">${ICON_EMPTY}No bonus days have been set.</div>`;
+
+  const logs = [...data.logs].sort((a, b) => b.login_time.localeCompare(a.login_time));
+  const empty = `<div class="empty">${ICON_EMPTY}No sign-ins yet. Tap Sign in to start.</div>`;
+  $('logList').innerHTML = logs.length ? logs.map(l => logRow(l, bm)).join('') : empty;
+  $('recentList').innerHTML = logs.length
+    ? logs.slice(0, 3).map(l => logRow(l, bm)).join('') + (logs.length > 3 ? '<button class="more rip" onclick="go(\'logs\')">View all</button>' : '')
+    : empty;
+}
+
+async function act(action, msg) {
+  $('btnIn').disabled = $('btnOut').disabled = true;
+  try { const j = await api(action);
+    if (!j.ok) throw new Error(j.error);
+    data = j; show(); toast(msg);
+  } catch (e) { toast(e.message === 'Failed to fetch' ? 'No internet connection' : e.message, true); show(); }
+}
+$('btnIn').onclick  = () => act('login', 'Signed in');
+$('btnOut').onclick = () => openSheet('sheetOut');
+$('confirmOut').onclick = () => { closeSheets(); act('logout', 'Signed out'); };
+
+/* live clock */
+// signed in: count up from 00:00:00 since sign-in; signed out: show the current time
+let openSince = null;
+function tick() {
+  const el = $('clock');
+  $('clockLbl').hidden = openSince === null;
+  el.classList.toggle('working', openSince !== null);
+  if (openSince === null) { el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }); return; }
+  const s = Math.max(0, Math.floor((Date.now() - openSince) / 1000)), p = n => String(n).padStart(2, '0');
+  el.textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+}
+setInterval(tick, 1000); tick();
+
+/* Android back button: close sheet, then go back to Home */
+history.replaceState({ v: 'home' }, '');
+window.addEventListener('popstate', () => {
+  if ($('scrim').classList.contains('on')) closeSheets();
+  else if (!$('v-home').classList.contains('on')) go('home');
+});
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => history.pushState({ v: b.dataset.view }, '')));
+document.querySelectorAll('#menuBtn, #btnOut').forEach(b => b.addEventListener('click', () => history.pushState({ s: 1 }, '')));
+
+/* refresh when the app comes back to the foreground */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && creds && data) enter('me').catch(() => {}); });
+
+/* restore session */
+if (creds) enter('me').catch(() => { creds = null; sessionStorage.removeItem('creds'); showGate(); });
+</script>
+</body>
+</html>
