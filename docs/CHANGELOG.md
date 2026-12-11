@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-11 — Code on GitHub, APK built by GitHub Actions
-- The project is now in a private GitHub repository. `.github/workflows/build-apk.yml` builds the APK on every push to `main` (and on demand from the Actions tab): it runs `expo prebuild` and Gradle on GitHub's machines, so no Expo login is needed. Download **KarmaChari-apk** from the run's Artifacts. Pushing a tag such as `v1.0.1` also attaches the APK to a GitHub Release.
+- The project is now in a public GitHub repository (github.com/kaushikaditya2202/karmachari). `.github/workflows/build-apk.yml` builds the APK on every push to `main` (and on demand from the Actions tab): it runs `expo prebuild` and Gradle on GitHub's machines, so no Expo login is needed. Download **KarmaChari-apk** from the run's Artifacts. Pushing a tag such as `v1.0.1` also attaches the APK to a GitHub Release.
 - Signing: without secrets the APK is signed with the Android debug key, so a phone that has the EAS-built app must uninstall it first. To install as an update, add the EAS keystore as the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (see BUILD-APK.md).
 - The empty template git folder inside `mobile/` was removed so `mobile/` is part of the one repository. `KarmaChari.apk` and other build output are not committed.
 
